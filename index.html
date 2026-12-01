@@ -1993,26 +1993,72 @@ function showModal(stage, payload){
   }
 
   if(stage === 'stk'){
+    const order = payload && payload.orderResult;
+    if(!order){
+      // Demo mode (backend unreachable): nothing real to charge, keep the old simulated screen.
+      content.innerHTML = `
+        <div class="stk-box">
+          <h3>Check your phone</h3>
+          <p class="sub">We've sent an M-Pesa prompt to ${payload.phone || 'your number'}</p>
+          <div class="spinner"></div>
+          <p style="font-size:12.5px;color:var(--ink-soft);">Enter your M-Pesa PIN to complete payment</p>
+        </div>
+      `;
+      setTimeout(()=> showModal('confirm', { orderResult: null }), 2200);
+    } else {
+      runMpesaPayment(order, payload.phone, { skipPush: !!payload.skipPush });
+    }
+  }
+
+  if(stage === 'pay-failed'){
+    const order = payload.orderResult;
+    const stillWaiting = payload.status === 'noresponse';
     content.innerHTML = `
-      <div class="stk-box">
-        <h3>Check your phone</h3>
-        <p class="sub">We've sent an M-Pesa prompt to ${payload.phone || 'your number'}</p>
-        <div class="spinner"></div>
-        <p style="font-size:12.5px;color:var(--ink-soft);">Enter your M-Pesa PIN to complete payment</p>
-      </div>
+      <h3>${stillWaiting ? 'Still waiting for payment' : 'Payment not completed'}</h3>
+      <p class="sub">${payload.message || "The payment didn't go through."}</p>
+      <div class="confirm-code">${order.order_code}</div>
+      <p style="font-size:12.5px;color:var(--ink-soft);text-align:center;margin:0 0 14px;">
+        Your order is saved. You can try again now, and nothing is charged unless you enter your PIN.
+      </p>
+      <button class="close-modal-btn" style="background:var(--red);" id="retryPayBtn">${stillWaiting ? 'Check again' : 'Try again'}</button>
+      ${stillWaiting ? `<button class="close-modal-btn" id="resendPayBtn" style="background:none;color:var(--ink);border:1.5px solid var(--line);">Send a new prompt</button>` : ''}
+      <button class="close-modal-btn" id="closePayBtn" style="background:none;color:var(--ink-soft);border:1.5px solid var(--line);">Close</button>
     `;
-    setTimeout(()=> showModal('confirm', { orderResult: payload.orderResult }), 2200);
+    document.getElementById('retryPayBtn').addEventListener('click', ()=>{
+      showModal('stk', { phone: payload.phone, orderResult: order, skipPush: stillWaiting });
+    });
+    if(stillWaiting){
+      document.getElementById('resendPayBtn').addEventListener('click', ()=>{
+        showModal('stk', { phone: payload.phone, orderResult: order });
+      });
+    }
+    document.getElementById('closePayBtn').addEventListener('click', ()=>{
+      // The order already exists, so clear the cart — otherwise checking out
+      // again would create a second, duplicate order.
+      cart = {};
+      renderGrid(); renderCart(); closeModal(); closeCart();
+    });
   }
 
   if(stage === 'confirm'){
     const live = payload && payload.orderResult;
+    const paid = !!(payload && payload.paid);
+    const unavailable = !!(payload && payload.unavailable);
     const orderCode = live ? payload.orderResult.order_code : ("UCH" + Math.floor(100000 + Math.random()*899999));
-    const noteText = live
-      ? 'Your order has been recorded. M-Pesa payment confirmation will be added once Daraja integration is live — for now, pay on delivery.'
-      : 'Demo mode: the backend isn\'t connected, so this order wasn\'t saved. Connect the backend to record real orders.';
+    const receipt = payload && payload.receipt ? String(payload.receipt).replace(/[^A-Za-z0-9]/g, '') : '';
+    let noteText;
+    if(paid){
+      noteText = (receipt ? `M-Pesa receipt: <strong>${receipt}</strong>. ` : '') + "Thank you — we've received your payment and will prepare your order.";
+    } else if(unavailable){
+      noteText = "Your order is saved, but online payment is temporarily unavailable. We'll contact you to arrange payment.";
+    } else if(live){
+      noteText = 'Your order has been recorded.';
+    } else {
+      noteText = "Demo mode: the backend isn't connected, so this order wasn't saved. Connect the backend to record real orders.";
+    }
     content.innerHTML = `
-      <h3>${live ? 'Order placed' : 'Payment confirmed'}</h3>
-      <p class="sub">Your order has been placed.</p>
+      <h3>${paid ? 'Payment received' : (live ? 'Order placed' : 'Payment confirmed')}</h3>
+      <p class="sub">${paid ? 'Your order is confirmed.' : 'Your order has been placed.'}</p>
       <div class="confirm-code">${orderCode}</div>
       <p style="font-size:12.5px;color:var(--ink-soft);text-align:center;margin:0 0 14px;">
         ${noteText}
@@ -2025,7 +2071,88 @@ function showModal(stage, payload){
     });
   }
 }
-function closeModal(){ document.getElementById('checkoutModal').classList.remove('open'); }
+
+/* ---- real M-Pesa payment: send the prompt, then wait for the actual result ---- */
+let mpesaPollTimer = null;
+function stopMpesaPolling(){
+  if(mpesaPollTimer){ clearInterval(mpesaPollTimer); mpesaPollTimer = null; }
+}
+
+function friendlyMpesaMessage(s){
+  switch(s.mpesa_status){
+    case 'cancelled': return 'You cancelled the M-Pesa prompt.';
+    case 'timeout': return 'The M-Pesa prompt timed out. Make sure your phone is on and try again.';
+    case 'insufficient': return 'Your M-Pesa balance was too low to complete this payment.';
+    case 'amount_mismatch': return "The amount paid didn't match your order. Please contact us with your order number.";
+    default: return s.result_desc || "The payment didn't go through.";
+  }
+}
+
+async function runMpesaPayment(order, phone, opts){
+  stopMpesaPolling();
+  const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <div class="stk-box">
+      <h3>Check your phone</h3>
+      <p class="sub" id="stkMsg">${opts.skipPush ? 'Checking for your payment…' : `Sending an M-Pesa prompt to ${phone || 'your number'}…`}</p>
+      <div class="spinner"></div>
+      <p style="font-size:12.5px;color:var(--ink-soft);">Enter your M-Pesa PIN when the prompt appears. Order ${order.order_code}</p>
+    </div>
+  `;
+
+  if(!opts.skipPush){
+    let res, data;
+    try{
+      res = await fetch(API_BASE + '/api/mpesa/stk-push', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ order_code: order.order_code, phone })
+      });
+      data = await res.json().catch(()=>({}));
+    }catch(e){
+      showModal('pay-failed', { orderResult: order, phone, message: "We couldn't reach the payment service. Check your connection and try again." });
+      return;
+    }
+    if(res.status === 503){
+      // Payments aren't configured on the server right now — the order is
+      // still saved, so let the customer know we'll follow up.
+      showModal('confirm', { orderResult: order, unavailable: true });
+      return;
+    }
+    if(!res.ok){
+      showModal('pay-failed', { orderResult: order, phone, message: data.error || 'Could not send the M-Pesa prompt.' });
+      return;
+    }
+    const msg = document.getElementById('stkMsg');
+    if(msg) msg.textContent = `We've sent an M-Pesa prompt to ${phone || 'your number'}`;
+  }
+
+  const startedAt = Date.now();
+  mpesaPollTimer = setInterval(async ()=>{
+    try{
+      const sres = await fetch(API_BASE + '/api/mpesa/status/' + order.order_code);
+      if(sres.ok){
+        const s = await sres.json();
+        if(s.payment_status === 'paid'){
+          stopMpesaPolling();
+          showModal('confirm', { orderResult: order, paid: true, receipt: s.receipt });
+          return;
+        }
+        if(s.mpesa_status && s.mpesa_status !== 'pending'){
+          stopMpesaPolling();
+          showModal('pay-failed', { orderResult: order, phone, status: s.mpesa_status, message: friendlyMpesaMessage(s) });
+          return;
+        }
+      }
+    }catch(e){ /* brief network blip — the next tick tries again */ }
+    if(Date.now() - startedAt > 100000){
+      stopMpesaPolling();
+      showModal('pay-failed', { orderResult: order, phone, status: 'noresponse',
+        message: "We haven't received your payment confirmation yet. If you entered your PIN, wait a moment and tap Check again." });
+    }
+  }, 3000);
+}
+
+function closeModal(){ stopMpesaPolling(); document.getElementById('checkoutModal').classList.remove('open'); }
 
 /* ---- customer accounts ---- */
 let CUSTOMER_TOKEN = null;
