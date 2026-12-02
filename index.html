@@ -1075,7 +1075,7 @@
         <span id="branchDisplayName">Loading branches...</span>
         <button class="branch-change-btn" id="branchChangeBtn">Change</button>
       </div>
-      <div class="zone-note" id="zoneNote">Delivery fee is calculated by distance — KES 50 per km from your branch.</div>
+      <div class="zone-note" id="zoneNote">Delivery fee is based on your distance from the branch.</div>
     </div>
   </div>
   <div class="shelf" id="heroShelf"></div>
@@ -1202,7 +1202,7 @@
   <div class="drawer-foot">
     <div class="sum-row"><span>Subtotal</span><span id="sumSubtotal">KES 0</span></div>
     <div class="sum-row"><span>VAT (16%, where applicable)</span><span id="sumVat">KES 0</span></div>
-    <div class="sum-row"><span>Delivery from <span id="sumZoneName">—</span></span><span id="sumDelivery">KES 0</span></div>
+    <div class="sum-row"><span>Delivery fee</span><span id="sumDelivery">—</span></div>
     <div class="sum-row total"><span>Total</span><span id="sumTotal">KES 0</span></div>
     <div class="vat-note">Staples like flour, milk and bread are VAT-exempt under Kenyan tax law; a compliant eTIMS receipt is issued on delivery.</div>
     <button class="checkout-btn" id="checkoutBtn" disabled>Proceed to checkout</button>
@@ -1267,7 +1267,6 @@ let activeCat = "All";
 let BRANCHES = [];
 let SELECTED_BRANCH = null;
 let CUSTOMER_COORDS = null; // {lat, lng} — only set if the customer granted location access
-const KES_PER_KM = 50;
 
 // 2-hour delivery windows, 8am to 10pm — must exactly match VALID_DELIVERY_SLOTS
 // in the backend's routes/orders.js, since the server re-validates whatever
@@ -1729,22 +1728,17 @@ function renderCart(){
   const subtotal = items.reduce((s,i)=> s + i.product.price*i.qty, 0);
   const vat = items.reduce((s,i)=> s + (i.product.vat>0 ? i.product.price*i.qty*0.16/1.16 : 0), 0);
 
-  let delivery = 0;
-  let deliveryLabel = 'estimated at checkout';
-  if(items.length && SELECTED_BRANCH && CUSTOMER_COORDS){
-    const distanceKm = haversineKm(SELECTED_BRANCH.latitude, SELECTED_BRANCH.longitude, CUSTOMER_COORDS.lat, CUSTOMER_COORDS.lng);
-    delivery = Math.round(distanceKm * KES_PER_KM);
-    deliveryLabel = Math.round(distanceKm * 10) / 10 + ' km';
-  }
+  const quote = currentDeliveryQuote();
+  const delivery = (items.length && quote) ? quote.fee : 0;
   const total = subtotal + delivery;
 
   document.getElementById('sumSubtotal').textContent = money(subtotal);
   document.getElementById('sumVat').textContent = money(vat) + " incl.";
-  document.getElementById('sumZoneName').textContent = (SELECTED_BRANCH ? SELECTED_BRANCH.name : '—') + (items.length ? ' · ' + deliveryLabel : '');
-  document.getElementById('sumDelivery').textContent = (items.length && SELECTED_BRANCH && CUSTOMER_COORDS) ? money(delivery) : '—';
+  document.getElementById('sumDelivery').textContent = (items.length && quote) ? money(delivery) : '—';
   document.getElementById('sumTotal').textContent = money(total);
 
   document.getElementById('checkoutBtn').disabled = items.length === 0;
+  if(items.length) refreshDeliveryQuote();
 }
 
 document.getElementById('openCartBtn').addEventListener('click', ()=>{
@@ -1874,6 +1868,87 @@ document.addEventListener('click', (e)=>{
   }
 });
 
+/* ---- delivery fee: always asked from the server, never worked out here, so
+   the fee shown is the fee charged and a rate change needs no storefront edit ---- */
+let DELIVERY_QUOTE = null;       // { key, fee, km } for the branch + location it was fetched for
+let quoteFailedKey = null;       // so a failed lookup isn't retried in a loop
+let quotePromise = null, quotePromiseKey = null;
+
+function cartSubtotal(){
+  return Object.values(cart).reduce((s,i)=> s + i.product.price * i.qty, 0);
+}
+function currentDeliveryKey(){
+  if(!SELECTED_BRANCH || !CUSTOMER_COORDS) return null;
+  return SELECTED_BRANCH.id + '|' + CUSTOMER_COORDS.lat.toFixed(5) + '|' + CUSTOMER_COORDS.lng.toFixed(5);
+}
+function currentDeliveryQuote(){
+  const key = currentDeliveryKey();
+  return (key && DELIVERY_QUOTE && DELIVERY_QUOTE.key === key) ? DELIVERY_QUOTE : null;
+}
+function refreshDeliveryQuote(){
+  const key = currentDeliveryKey();
+  if(!key) return Promise.resolve();
+  if(DELIVERY_QUOTE && DELIVERY_QUOTE.key === key) return Promise.resolve();
+  if(quotePromise && quotePromiseKey === key) return quotePromise;
+  if(quoteFailedKey === key) return Promise.resolve();
+  quotePromiseKey = key;
+  quotePromise = (async ()=>{
+    try{
+      const res = await fetch(`${API_BASE}/api/delivery/quote?branch_id=${SELECTED_BRANCH.id}&lat=${CUSTOMER_COORDS.lat}&lng=${CUSTOMER_COORDS.lng}`);
+      const data = await res.json().catch(()=>({}));
+      if(res.ok){
+        DELIVERY_QUOTE = { key, fee: data.fee, km: data.distance_km };
+        quoteFailedKey = null;
+      } else {
+        quoteFailedKey = key;
+        // A location the server can't read (e.g. nonsense GPS) — forget it so the next attempt asks again.
+        if(/location/i.test(data.error || '')) CUSTOMER_COORDS = null;
+      }
+    }catch(e){ quoteFailedKey = key; }
+  })().finally(()=>{
+    if(quotePromiseKey === key){ quotePromise = null; quotePromiseKey = null; }
+    renderCart();
+    updateCheckoutEstimate();
+  });
+  return quotePromise;
+}
+
+function updateCheckoutEstimate(){
+  const el = document.getElementById('checkoutEstimate');
+  if(!el) return;
+  const q = currentDeliveryQuote();
+  if(q){
+    el.textContent = `Delivery fee: ${money(q.fee)} · Total to pay: ${money(cartSubtotal() + q.fee)}`;
+  } else if(CUSTOMER_COORDS && quoteFailedKey === currentDeliveryKey()){
+    el.textContent = "We couldn't work out your delivery fee just now. Please try again.";
+  } else if(CUSTOMER_COORDS){
+    el.textContent = 'Working out your delivery fee…';
+  } else {
+    el.textContent = "We'll ask for your location to work out your delivery fee when you tap Pay.";
+  }
+  const warn = document.getElementById('locationWarning');
+  if(warn){
+    const acc = CUSTOMER_COORDS && CUSTOMER_COORDS.accuracy;
+    if(acc && acc > 500){
+      warn.style.display = 'block';
+      warn.textContent = `Your device located you only roughly (about ${Math.round(acc)} m), so the fee may be off. A phone with GPS gives the most accurate fee.`;
+    } else {
+      warn.style.display = 'none';
+    }
+  }
+}
+
+async function loadPricingSummary(){
+  try{
+    const r = await fetch(API_BASE + '/api/delivery/pricing');
+    if(r.ok){
+      const d = await r.json();
+      const el = document.getElementById('zoneNote');
+      if(el && d.summary) el.textContent = d.summary;
+    }
+  }catch(e){ /* the generic note stays */ }
+}
+
 /* checkout flow */
 document.getElementById('checkoutBtn').addEventListener('click', ()=>{
   if(!CUSTOMER_TOKEN){
@@ -1890,12 +1965,7 @@ function showModal(stage, payload){
   back.classList.add('open');
 
   if(stage === 'form'){
-    const estimate = (SELECTED_BRANCH && CUSTOMER_COORDS)
-      ? (() => {
-          const km = haversineKm(SELECTED_BRANCH.latitude, SELECTED_BRANCH.longitude, CUSTOMER_COORDS.lat, CUSTOMER_COORDS.lng);
-          return `Estimated delivery: ${money(Math.round(km*KES_PER_KM))} (${Math.round(km*10)/10} km from ${SELECTED_BRANCH.name})`;
-        })()
-      : "We'll ask for your location to calculate delivery when you tap Pay.";
+    const estimate = '';
 
     content.innerHTML = `
       <h3>Delivery details</h3>
@@ -1913,12 +1983,15 @@ function showModal(stage, payload){
         </select>
       </div>
       <p class="vat-note" id="checkoutEstimate" style="margin:-4px 0 14px;">${estimate}</p>
+      <p id="locationWarning" class="vat-note" style="display:none;color:#A32D2D;margin:-6px 0 14px;"></p>
       <div class="login-error" id="checkoutError" style="display:none;background:#FCEBEB;color:#A32D2D;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px;"></div>
       <button class="close-modal-btn" style="background:var(--red);" id="payBtn">Pay with M-Pesa</button>
       <button class="close-modal-btn" id="cancelBtn" style="background:none;color:var(--ink-soft);border:1.5px solid var(--line);">Cancel</button>
     `;
     // Auto-select the first still-available slot as the default, rather
     // than leaving a disabled/past one selected.
+    updateCheckoutEstimate();
+    refreshDeliveryQuote();
     const slotSelect = document.getElementById('custDeliverySlot');
     const firstAvailable = DELIVERY_SLOTS.find(s => isSlotAvailableNow(s.value));
     if(firstAvailable) slotSelect.value = firstAvailable.value;
@@ -1941,11 +2014,12 @@ function showModal(stage, payload){
       const payBtn = document.getElementById('payBtn');
       payBtn.disabled = true;
 
+      let justLocated = false;
       if(!CUSTOMER_COORDS){
         payBtn.textContent = 'Getting your location...';
         try{
           CUSTOMER_COORDS = await getCustomerLocation();
-          document.getElementById('checkoutEstimate').textContent = estimate;
+          justLocated = true;
         }catch(e){
           errEl.textContent = "We couldn't get your location, which is needed to calculate delivery. Please allow location access and try again.";
           errEl.style.display = 'block';
@@ -1953,6 +2027,26 @@ function showModal(stage, payload){
           payBtn.textContent = 'Pay with M-Pesa';
           return;
         }
+      }
+
+      // Make sure the customer has SEEN their delivery fee before any payment prompt.
+      quoteFailedKey = null;
+      payBtn.textContent = 'Working out delivery...';
+      await refreshDeliveryQuote();
+      updateCheckoutEstimate();
+      const shownQuote = currentDeliveryQuote();
+      if(!shownQuote){
+        errEl.textContent = "We couldn't work out your delivery fee. Please check your connection and try again.";
+        errEl.style.display = 'block';
+        payBtn.disabled = false;
+        payBtn.textContent = 'Pay with M-Pesa';
+        return;
+      }
+      if(justLocated){
+        // First time we know where they are: show the fee and total, then let them confirm.
+        payBtn.disabled = false;
+        payBtn.textContent = 'Confirm and pay ' + money(cartSubtotal() + shownQuote.fee);
+        return;
       }
 
       payBtn.textContent = 'Placing order...';
@@ -2617,7 +2711,7 @@ function getCustomerLocation(){
   return new Promise((resolve, reject) => {
     if(!navigator.geolocation){ reject(new Error('Geolocation not supported')); return; }
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
       (err) => reject(err),
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -2709,7 +2803,7 @@ async function initBranchPicker(){
   // Branches and promo banners don't depend on each other — fetch them all
   // at once instead of one after another. Products still has to wait, since
   // it needs to know which branch was selected first.
-  await Promise.all([loadBranches(), loadPromoBanners(), loadHeroBanners(), loadAnnouncements()]);
+  await Promise.all([loadBranches(), loadPromoBanners(), loadHeroBanners(), loadAnnouncements(), loadPricingSummary()]);
 
   // If they picked a branch on a previous visit, remember it and skip
   // asking again — same idea as staying logged in across a refresh.
