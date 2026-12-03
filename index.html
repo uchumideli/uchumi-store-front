@@ -1063,10 +1063,10 @@
   .deliver-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0 0;font-size:13.5px;}
   .deliver-strip .branch-display{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 1px 3px rgba(32,28,27,.08);}
   .deliver-strip .zone-note{color:var(--ink-soft);font-size:12.5px;}
-  .promo-banner{margin:14px 0 0;height:auto;aspect-ratio:11/4;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(32,28,27,.08);}
+  .promo-banner{margin:14px 0 0;height:auto;aspect-ratio:4.4/1;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(32,28,27,.08);}
   .promo-full-img{object-fit:cover;}
   @media (max-width:720px){
-    .promo-banner{aspect-ratio:2/1;border-radius:14px;}
+    .promo-banner{aspect-ratio:12/5;border-radius:14px;}
     .nav{padding:10px 14px;gap:10px;}
     .brandmark{order:1;margin-right:auto;}
     .account-btn{order:2;}.cart-btn{order:2;}
@@ -3014,7 +3014,6 @@ function renderSections(){
   keepRowScroll(root, () => {
     root.innerHTML = SECTIONS.map(sec => {
       const list = sectionList(sec);
-      if(!list.length) return '';
       const b = (SECTION_BANNERS[sec.key] || [])[0];
       let banner;
       if(b && b.image_url){
@@ -3026,8 +3025,8 @@ function renderSections(){
       return `<section class="sec" data-sec="${sec.key}">
         ${banner}
         ${sec.notice ? `<div class="sec-notice">${h(sec.notice)}</div>` : ''}
-        <div class="sec-head"><h2>${h(sec.title)}</h2><button class="see-all" data-see="${sec.key}">See all</button></div>
-        ${rowShell(list.slice(0, 24).map(cardHtml).join(''), 'row-' + sec.key)}
+        ${list.length ? `<div class="sec-head"><h2>${h(sec.title)}</h2><button class="see-all" data-see="${sec.key}">See all</button></div>
+        ${rowShell(list.slice(0, 24).map(cardHtml).join(''), 'row-' + sec.key)}` : '<p class="empty-note" style="padding:14px 2px 0;">Items coming soon.</p>'}
       </section>`;
     }).join('');
   });
