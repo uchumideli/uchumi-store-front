@@ -38,7 +38,7 @@
     font-size:13px;
     padding:6px 20px;
     display:flex;
-    justify-content:space-between;
+    justify-content:flex-end;
     flex-wrap:wrap;
     gap:6px;
   }
@@ -1141,12 +1141,33 @@
   #catView{padding-bottom:40px;}
   .age-box{display:flex;gap:10px;align-items:flex-start;background:#FFF4E5;border:1.5px solid #F0C27B;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.4;}
   .age-box input{width:20px;height:20px;margin-top:1px;flex:0 0 auto;}
+  /* wider lower banners: edge to edge */
+  .sec-banner{width:100vw;margin-left:calc(50% - 50vw);border-radius:0;box-shadow:none;}
+  .sec-banner.fallback{padding:0 max(28px,calc((100vw - 1320px)/2 + 28px));}
+  @media (max-width:720px){.sec-banner{border-radius:0;}.sec-banner.fallback{padding:0 14px;}}
+  /* phone: bottom tab bar replaces the footer, ticker and top buttons */
+  .tabbar{display:none;}
+  @media (max-width:720px){
+    .site-footer,.footer-note,#announcementTicker{display:none !important;}
+    #openAccountBtn,#openCartBtn{display:none;}
+    body{padding-bottom:calc(66px + env(safe-area-inset-bottom));}
+    .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(32,28,27,.08);}
+    .tab{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink-soft);padding:6px 0;cursor:pointer;position:relative;font-family:inherit;}
+    .tab .ti{font-size:21px;line-height:1;}
+    .tab.on{color:var(--red);}
+    .tab .tbadge{position:absolute;top:0;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+    .tab .tbadge:empty,.tab .tbadge[data-n="0"]{display:none;}
+  }
+  .catlist{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .catlist button{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:14px;font-weight:700;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);}
+  .catlist button:active{border-color:var(--red);}
+  .catlist .ci{font-size:24px;}
+  .catlist small{display:block;font-weight:500;color:var(--ink-soft);font-size:12px;}
 </style>
 </head>
 <body>
 
 <div class="topstrip">
-  <span>Deliveries across Nairobi, Mombasa &amp; Kisumu · Prices are VAT-inclusive per KRA</span>
   <span>Customer care: 0741 692 915</span>
 </div>
 
@@ -1175,7 +1196,6 @@
       <span>📍 Delivering from <strong id="branchDisplayName">Loading branches...</strong></span>
       <button class="branch-change-btn" id="branchChangeBtn">Change</button>
     </div>
-    <span class="zone-note" id="zoneNote">Delivery fee is based on your distance from the branch.</span>
   </div>
 
   <div id="homeView">
@@ -1260,21 +1280,11 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.8 3.8L12 12l-6.8-3.9L12 4.3zM5 9.2l6 3.4v7L5 16.2V9.2zm8 10.4v-7l6-3.4v7l-6 3.4z"/></svg>
         M-PESA
       </span>
-      <span class="pay-badge visa">
-        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 9h2l1 6H7L6 9zm5 0h1.8l-1.2 6H9.7L11 9zm3.2 0h1.8c1.3 0 2 .6 1.8 1.7-.1.7-.6 1.1-1.3 1.3.8.2 1.2.7 1.1 1.5-.2 1-1.1 1.5-2.3 1.5H13l1.2-6z"/></svg>
-        VISA
-      </span>
-      <span class="pay-badge airtel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15a8.5 8.5 0 0 1 16 0"/><circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg>
-        Airtel Money
-      </span>
     </div>
   </div>
 </div>
 
 <div class="footer-note">
-  Uchumi Supermarkets PLC · Orders are confirmed by phone/SMS — online M-Pesa payment is coming soon<br>
-  Data collected at checkout is handled per the Data Protection Act, 2019
   <span id="backendStatus" style="display:none;">Connecting to backend...</span>
   <input type="text" id="backendUrlInput" value="https://uchumi-backend.onrender.com" style="display:none;">
   <button id="backendReconnectBtn" style="display:none;">Reconnect</button>
@@ -1308,7 +1318,6 @@
   <div class="drawer-foot">
     <div class="sum-row"><span>Subtotal</span><span id="sumSubtotal">KES 0</span></div>
     <div class="sum-row"><span>VAT (16%, where applicable)</span><span id="sumVat">KES 0</span></div>
-    <div class="sum-row"><span>Delivery fee</span><span id="sumDelivery">—</span></div>
     <div class="sum-row total"><span>Total</span><span id="sumTotal">KES 0</span></div>
     <div class="vat-note">Staples like flour, milk and bread are VAT-exempt under Kenyan tax law; a compliant eTIMS receipt is issued on delivery.</div>
     <button class="checkout-btn" id="checkoutBtn" disabled>Proceed to checkout</button>
@@ -1324,6 +1333,12 @@
   <div class="modal" id="accountModalContent"></div>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button class="tab on" data-tab="home"><span class="ti">🏠</span>Home</button>
+  <button class="tab" data-tab="cats"><span class="ti">🗂️</span>Categories</button>
+  <button class="tab" data-tab="cart"><span class="ti">🛒</span>Cart<span class="tbadge" id="tabCartBadge" data-n="0"></span></button>
+  <button class="tab" data-tab="profile"><span class="ti">👤</span>Profile</button>
+</nav>
 <script>
 const FALLBACK_PRODUCTS = [
   {id:1, name:"Jogoo Maize Meal", unit:"2kg", code:"155303600", price:160, originalPrice:180, desc:"Fortified maize flour milled to Grade 1 standard — the everyday base for ugali and porridge in most Kenyan homes.", ic:"🌾", img:"img002.jpg", cat:"Fresh Products", vat:0},
@@ -1362,14 +1377,16 @@ FALLBACK_PRODUCTS.forEach(p => {
 let API_BASE = 'https://uchumi-backend.onrender.com';
 let BACKEND_CONNECTED = false;
 
+let HERO_BANNERS = [];
+let CAT_ORDER = [];
 const OFFICIAL_CATS = ["Bakery Items","Breakfast","Cold Drinks","Fresh Produce","Fresh Products","Frozen Foods","Hot Beverages","Sweets and Snacks","Deli","Liquor","Households and Cleansing","Personal Care"];
 function computeCats(){
+  const base = CAT_ORDER.length ? CAT_ORDER : OFFICIAL_CATS;
   const present = new Set(PRODUCTS.map(p=>p.cat));
-  const extra = [...present].filter(c => !OFFICIAL_CATS.includes(c)).sort();
-  return ["All", ...OFFICIAL_CATS, ...extra];
+  const extra = [...present].filter(c => !base.includes(c)).sort();
+  return ["All", ...base.filter(c => present.has(c)), ...extra];
 }
 let CATS = computeCats();
-let HERO_BANNERS = [];
 
 let cart = {};
 let activeCat = "All";
@@ -1656,12 +1673,10 @@ function renderCart(){
   const vat = items.reduce((s,i)=> s + (i.product.vat>0 ? i.product.price*i.qty*0.16/1.16 : 0), 0);
 
   const quote = currentDeliveryQuote();
-  const delivery = (items.length && quote) ? quote.fee : 0;
-  const total = subtotal + delivery;
+  const total = subtotal;
 
   document.getElementById('sumSubtotal').textContent = money(subtotal);
   document.getElementById('sumVat').textContent = money(vat) + " incl.";
-  document.getElementById('sumDelivery').textContent = (items.length && quote) ? money(delivery) : '—';
   document.getElementById('sumTotal').textContent = money(total);
 
   document.getElementById('checkoutBtn').disabled = items.length === 0;
@@ -1888,7 +1903,7 @@ function showModal(stage, payload){
           }).join('')}
         </select>
       </div>
-      ${Object.values(cart).some(i=>i.product.cat==='Liquor') ? '<label class="age-box"><input type="checkbox" id="ageConfirm"><span>My cart contains alcohol. I confirm I am <strong>18 years or older</strong>, and I will show my ID on delivery.</span></label>' : ''}
+      ${Object.values(cart).some(i=>i.product.sec==='liquor') ? '<label class="age-box"><input type="checkbox" id="ageConfirm"><span>My cart contains alcohol. I confirm I am <strong>18 years or older</strong>, and I will show my ID on delivery.</span></label>' : ''}
       <p class="vat-note" id="checkoutEstimate" style="margin:-4px 0 14px;">${estimate}</p>
       <p id="locationWarning" class="vat-note" style="display:none;color:#A32D2D;margin:-6px 0 14px;"></p>
       <div class="login-error" id="checkoutError" style="display:none;background:#FCEBEB;color:#A32D2D;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px;"></div>
@@ -2580,6 +2595,7 @@ async function loadLiveProducts(){
       cat: p.category_name || 'Fresh Products',
       vat: p.vat_rate || 0,
       fav: !!p.is_favourite,
+      sec: p.category_section || '',
       created: p.created_at || '',
       desc: p.description || '',
       img: p.image_url || (p.code && IMAGE_BY_CODE[p.code]) || undefined,
@@ -2793,6 +2809,7 @@ async function refreshProductsQuietly(){
       cat: p.category_name || 'Fresh Products',
       vat: p.vat_rate || 0,
       fav: !!p.is_favourite,
+      sec: p.category_section || '',
       created: p.created_at || '',
       desc: p.description || '',
       img: p.image_url || (p.code && IMAGE_BY_CODE[p.code]) || undefined,
@@ -2825,14 +2842,18 @@ const h = t => String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&l
 
 const SECTIONS = [
   {key:'favourites', title:'Our Favourites', test:p=>p.fav},
-  {key:'bakery', title:'Uchumi Bakery', cat:'Bakery Items'},
-  {key:'liquor', title:'Uchumi Liquor', cat:'Liquor', notice:'Not for sale to persons under the age of 18. Excessive alcohol consumption is harmful to your health.'},
-  {key:'deli', title:'Uchumi Deli', cat:'Deli'},
-  {key:'fresh', title:'Uchumi Fresh', cat:'Fresh Produce'},
+  {key:'bakery', title:'Uchumi Bakery', sec:'bakery'},
+  {key:'liquor', title:'Uchumi Liquor', sec:'liquor', notice:'Not for sale to persons under the age of 18. Excessive alcohol consumption is harmful to your health.'},
+  {key:'deli', title:'Uchumi Deli', sec:'deli'},
+  {key:'fresh', title:'Uchumi Fresh', sec:'fresh'},
 ];
 let SECTION_BANNERS = {};
 
 async function loadSectionBanners(){
+  try{
+    const cr = await fetch(API_BASE + '/api/products/meta/categories');
+    if(cr.ok){ const cl = await cr.json(); if(Array.isArray(cl)) CAT_ORDER = cl.map(c => c.name); }
+  }catch(e){ /* the built-in order is used */ }
   try{
     const res = await fetch(API_BASE + '/api/promo-banners');
     if(!res.ok) return;
@@ -2861,7 +2882,7 @@ function cardHtml(p){
   return `<article class="pc" data-pid="${p.id}">
     <div class="pc-img" data-open="${p.id}">${img}
       ${off ? `<span class="pc-save">-${off}%</span>` : ''}
-      ${p.cat === 'Liquor' ? '<span class="pc-18">18+</span>' : ''}
+      ${p.sec === 'liquor' ? '<span class="pc-18">18+</span>' : ''}
       <div class="pc-add" data-slot="${p.id}">${addCtlHtml(p.id)}</div>
     </div>
     <div class="pc-price">${money(p.price)}${off ? `<s>${money(p.originalPrice)}</s>` : ''}</div>
@@ -2919,7 +2940,7 @@ function keepRowScroll(root, fn){
 function renderCategoryBlocks(){
   const el = document.getElementById('catBlocks');
   keepRowScroll(el, () => {
-    const blocks = CATS.filter(c => c !== 'All').map(c => {
+    const blocks = computeCats().filter(c => c !== 'All').map(c => {
       const items = PRODUCTS.filter(p => p.cat === c && p.img).slice(0, 4);
       if(!items.length) return '';
       const tiles = [0,1,2,3].map(i => {
@@ -2934,7 +2955,7 @@ function renderCategoryBlocks(){
   });
 }
 
-function sectionList(sec){ return sec.cat ? PRODUCTS.filter(p => p.cat === sec.cat) : PRODUCTS.filter(sec.test); }
+function sectionList(sec){ return sec.sec ? PRODUCTS.filter(p => p.sec === sec.sec) : PRODUCTS.filter(sec.test); }
 
 function renderSections(){
   const root = document.getElementById('sections');
@@ -3047,6 +3068,7 @@ function showSection(key){
   window.scrollTo({top:0});
 }
 function showHome(){
+  if(typeof setTab === 'function') setTab('home');
   document.getElementById('catView').hidden = true;
   document.getElementById('homeView').hidden = false;
   delete FEEDS.cat;
@@ -3065,6 +3087,36 @@ document.getElementById('cvBack').addEventListener('click', ()=>{ document.getEl
 document.querySelector('.brandmark').addEventListener('click', ()=>{ document.getElementById('searchInput').value=''; showHome(); window.scrollTo({top:0}); });
 document.querySelector('.brandmark').style.cursor = 'pointer';
 setCols();
+/* ---- phone bottom tab bar ---- */
+function setTab(name){ document.querySelectorAll('#tabbar .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name)); }
+function showCategoryList(){
+  document.getElementById('searchInput').value = '';
+  document.getElementById('homeView').hidden = true;
+  document.getElementById('catView').hidden = false;
+  document.getElementById('cvTitle').textContent = 'Categories';
+  document.getElementById('cvCount').textContent = '';
+  delete FEEDS.cat;
+  const cats = computeCats().filter(c => c !== 'All');
+  document.getElementById('cvGrid').innerHTML = '<div class="catlist">' + cats.map(c =>
+    `<button data-cat-open="${h(c)}"><span class="ci">${(typeof CAT_ICONS !== 'undefined' && CAT_ICONS[c]) || '🛒'}</span><span>${h(c)}<small>${PRODUCTS.filter(p=>p.cat===c).length} items</small></span></button>`).join('') + '</div>';
+  window.scrollTo({top:0});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cat-open]'); if(b){ showCategory(b.dataset.catOpen); setTab('cats'); }
+});
+document.getElementById('tabbar').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if(!t) return;
+  const n = t.dataset.tab;
+  if(n === 'home'){ document.getElementById('searchInput').value=''; showHome(); window.scrollTo({top:0}); setTab('home'); }
+  else if(n === 'cats'){ showCategoryList(); setTab('cats'); }
+  else if(n === 'cart'){ document.getElementById('openCartBtn').click(); }
+  else if(n === 'profile'){ document.getElementById('openAccountBtn').click(); }
+});
+(function(){
+  const src = document.getElementById('cartCount'), badge = document.getElementById('tabCartBadge');
+  const sync = () => { const n = src.textContent.trim(); badge.textContent = n && n !== '0' ? n : ''; badge.dataset.n = n || '0'; };
+  new MutationObserver(sync).observe(src, {childList:true, characterData:true, subtree:true}); sync();
+})();
 </script>
 </body>
 </html>
