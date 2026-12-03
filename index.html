@@ -1055,6 +1055,92 @@
     button{touch-action:manipulation;}
   }
   @media (max-width:360px){ .grid{gap:8px;} .card .name{font-size:12.5px;} }
+  /* ================= shop front (new layout) ================= */
+  html{scroll-behavior:smooth;}
+  body{overflow-x:hidden;}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 28px;}
+  @media (max-width:720px){.wrap{padding:0 14px;}}
+  .deliver-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0 0;font-size:13.5px;}
+  .deliver-strip .branch-display{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 1px 3px rgba(32,28,27,.08);}
+  .deliver-strip .zone-note{color:var(--ink-soft);font-size:12.5px;}
+  .promo-banner{margin:14px 0 0;height:auto;aspect-ratio:11/4;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(32,28,27,.08);}
+  .promo-full-img{object-fit:cover;}
+  @media (max-width:720px){
+    .promo-banner{aspect-ratio:2/1;border-radius:14px;}
+    .nav{padding:10px 14px;gap:10px;}
+    .brandmark{order:1;margin-right:auto;}
+    .account-btn{order:2;}.cart-btn{order:2;}
+    .search{order:3;flex:1 1 100%;min-width:0;}
+    .search input{min-width:0;}
+    .topstrip{padding:6px 14px;font-size:12px;}
+  }
+  .block{margin-top:34px;}
+  .block-head,.sec-head,.cv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .block-head h2,.sec-head h2,.cv-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.2px;}
+  @media (max-width:720px){.block{margin-top:26px;}.block-head h2,.sec-head h2,.cv-head h2{font-size:18px;}}
+  /* sideways rows */
+  .hrow-wrap{position:relative;}
+  .hrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:#d9d2c8 transparent;}
+  .hrow::-webkit-scrollbar{height:6px;}.hrow::-webkit-scrollbar-thumb{background:#d9d2c8;border-radius:6px;}
+  .hrow>*{scroll-snap-align:start;flex:0 0 auto;}
+  .hr-arrow{position:absolute;top:42%;z-index:3;width:42px;height:42px;border-radius:50%;border:none;background:#fff;color:var(--red);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 3px 12px rgba(32,28,27,.22);display:flex;align-items:center;justify-content:center;transition:transform .15s ease,opacity .15s ease;}
+  .hr-arrow:hover{transform:scale(1.08);}
+  .hr-arrow.l{left:-14px;}.hr-arrow.r{right:-14px;}
+  @media (hover:none),(max-width:720px){.hr-arrow{display:none;}}
+  /* category blocks */
+  .cb{width:300px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 4px rgba(32,28,27,.06);display:flex;flex-direction:column;}
+  .cb h3{margin:0 0 12px;color:var(--red);font-size:16px;font-weight:800;}
+  .cb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;}
+  .cb-tile{cursor:pointer;min-width:0;}
+  .cb-tile span{display:block;font-size:12.5px;line-height:1.3;margin-top:6px;text-align:center;height:2.6em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .cb-tile.empty{cursor:default;}
+  .cb-img,.pc-img{aspect-ratio:1/1;border-radius:14px;background:#f4f1ec;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+  .cb-img img,.pc-img img{width:100%;height:100%;object-fit:contain;padding:8%;transition:transform .25s ease;}
+  .cb-tile:hover .cb-img img,.pc:hover .pc-img img{transform:scale(1.05);}
+  .cb-grid{margin-bottom:14px;}
+  .cb-more{margin-top:auto;border:none;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:13px;border-radius:10px;cursor:pointer;transition:background .15s ease;}
+  .cb-more:hover{background:var(--red-dark);}
+  @media (max-width:720px){.cb{width:min(290px,82vw);padding:13px;}}
+  /* banners + sections */
+  .sec{margin-top:34px;}
+  .sec-banner{display:block;width:100%;aspect-ratio:6/1;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(32,28,27,.08);}
+  .sec-banner img{width:100%;height:100%;object-fit:cover;display:block;}
+  .sec-banner.fallback{display:flex;align-items:center;padding:0 36px;background:linear-gradient(100deg,#c40010,var(--red) 60%,#ff4a54);color:#fff;font-family:'Archivo Black',sans-serif;font-size:clamp(20px,4vw,40px);letter-spacing:.5px;text-transform:uppercase;}
+  @media (max-width:720px){.sec-banner{aspect-ratio:3/1;border-radius:14px;}.sec-banner.fallback{padding:0 18px;}.sec{margin-top:26px;}}
+  .sec-notice{background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;text-align:center;padding:9px 14px;border-radius:10px;margin-top:10px;}
+  .sec-head{margin:18px 0 10px;}
+  .see-all{background:none;border:none;color:var(--red);font-weight:700;font-size:14px;cursor:pointer;padding:6px 4px;}
+  .hrow .pc{width:176px;}
+  @media (max-width:720px){.hrow .pc{width:142px;}.hrow{gap:10px;}}
+  /* product cards */
+  .pgrid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:18px 14px;}
+  @media (max-width:720px){.pgrid{gap:14px 10px;}}
+  .pc{min-width:0;}
+  .pc-img{cursor:pointer;}
+  .pc-ph{font-size:46px;}
+  .pc-save{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;z-index:1;}
+  .pc-18{position:absolute;top:8px;right:8px;background:#fff;color:var(--red);border:2px solid var(--red);font-size:10px;font-weight:800;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;z-index:1;}
+  .pc-add{position:absolute;right:8px;bottom:8px;z-index:2;}
+  .pc-plus{width:38px;height:38px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(255,0,14,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s ease;}
+  .pc-plus:hover{transform:scale(1.1);}
+  .pc-step{display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 3px 10px rgba(32,28,27,.2);overflow:hidden;}
+  .pc-step button{width:34px;height:36px;border:none;background:none;color:var(--red);font-size:20px;cursor:pointer;}
+  .pc-step span{min-width:20px;text-align:center;font-weight:700;font-size:14px;}
+  .pc-price{margin-top:8px;font-weight:800;font-size:15px;}
+  .pc-price s{font-weight:500;color:var(--ink-soft);font-size:12px;margin-left:4px;}
+  .pc-name{font-size:13.5px;line-height:1.35;margin-top:2px;height:2.7em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;cursor:pointer;}
+  .sentinel{height:1px;}
+  .topstrip,.nav{padding-left:max(20px,calc((100vw - 1320px)/2 + 28px));padding-right:max(20px,calc((100vw - 1320px)/2 + 28px));}
+  @media (max-width:720px){.topstrip,.nav{padding-left:14px;padding-right:14px;}}
+  .drawer:not(.open){box-shadow:none;}
+  .cv-back{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:13.5px;}
+  .cv-head{margin-top:22px;justify-content:flex-start;flex-wrap:wrap;}
+  .cv-head h2{flex:1;}
+  .cv-count{color:var(--ink-soft);font-size:13px;}
+  .empty-note{color:var(--ink-soft);padding:30px 0;}
+  #catView{padding-bottom:40px;}
+  .age-box{display:flex;gap:10px;align-items:flex-start;background:#FFF4E5;border:1.5px solid #F0C27B;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.4;}
+  .age-box input{width:20px;height:20px;margin-top:1px;flex:0 0 auto;}
 </style>
 </head>
 <body>
@@ -1082,33 +1168,19 @@
   <span class="announcement-text" id="announcementText"></span>
 </div>
 
-<div class="hero">
-  <div>
-    <h1 class="display">Groceries delivered <span class="accent">to your door.</span></h1>
-    <p>Order everyday essentials from Uchumi Supermarkets and get them delivered same-day.</p>
-    <div class="zone-check">
-      <label>Delivering from</label>
-      <div class="branch-display" id="branchDisplay">
-        <span id="branchDisplayName">Loading branches...</span>
-        <button class="branch-change-btn" id="branchChangeBtn">Change</button>
-      </div>
-      <div class="zone-note" id="zoneNote">Delivery fee is based on your distance from the branch.</div>
+<div class="wrap">
+
+  <div class="deliver-strip">
+    <div class="branch-display" id="branchDisplay">
+      <span>📍 Delivering from <strong id="branchDisplayName">Loading branches...</strong></span>
+      <button class="branch-change-btn" id="branchChangeBtn">Change</button>
     </div>
+    <span class="zone-note" id="zoneNote">Delivery fee is based on your distance from the branch.</span>
   </div>
-  <div class="shelf" id="heroShelf"></div>
-</div>
 
-<div class="shop-layout">
+  <div id="homeView">
 
-  <aside class="sidebar">
-    <div class="sidebar-title">Shop by category</div>
-    <div id="sideCatList"></div>
-
-    <div class="sidebar-promo-list" id="sidebarPromoList"></div>
-  </aside>
-
-  <main class="shop-main">
-
+    <!-- 1. first advert banner -->
     <div class="promo-banner" id="promoBanner">
       <div class="promo-slides" id="promoSlides"></div>
       <button class="promo-arrow left" id="promoPrev" aria-label="Previous promo">‹</button>
@@ -1116,20 +1188,37 @@
       <div class="promo-dots" id="promoDots"></div>
     </div>
 
-    <div class="deals-head">
-      <h2 class="display">TODAY'S DEALS</h2>
-      <span class="deals-sub">Limited-time offers, while stocks last</span>
+    <!-- 2. every category, four pictures each, scrolling sideways -->
+    <section class="block">
+      <div class="block-head"><h2>Shop by category</h2></div>
+      <div id="catBlocks"></div>
+    </section>
+
+    <!-- 3. banner + sideways row: favourites, bakery, liquor, deli, fresh -->
+    <div id="sections"></div>
+
+    <!-- 4. recently added: three lines, then the rest keep loading as you scroll -->
+    <section class="block" id="recentBlock">
+      <div class="block-head"><h2>Recently added</h2></div>
+      <div class="pgrid" id="recentGrid"></div>
+      <div class="block-head" id="moreHead" style="display:none;"><h2>More to explore</h2></div>
+      <div class="pgrid" id="moreGrid"></div>
+      <div id="moreSentinel" class="sentinel"></div>
+    </section>
+
+  </div>
+
+  <!-- category / search results -->
+  <section id="catView" hidden>
+    <div class="cv-head">
+      <button class="cv-back" id="cvBack">← Back to shop</button>
+      <h2 id="cvTitle"></h2>
+      <span class="cv-count" id="cvCount"></span>
     </div>
-    <div class="deals-row" id="dealsRow"></div>
+    <div class="pgrid" id="cvGrid"></div>
+    <div id="cvSentinel" class="sentinel"></div>
+  </section>
 
-    <div class="cats" id="catBar"></div>
-
-    <div class="grid-wrap">
-      <h2 class="grid-title display" id="gridTitle" style="font-size:17px;">ALL PRODUCTS</h2>
-      <div class="grid" id="productGrid"></div>
-    </div>
-
-  </main>
 </div>
 
 <div class="site-footer">
@@ -1273,13 +1362,14 @@ FALLBACK_PRODUCTS.forEach(p => {
 let API_BASE = 'https://uchumi-backend.onrender.com';
 let BACKEND_CONNECTED = false;
 
-const OFFICIAL_CATS = ["Bakery Items","Breakfast","Cold Drinks","Fresh Produce","Fresh Products","Frozen Foods","Hot Beverages","Sweets and Snacks","Households and Cleansing","Personal Care"];
+const OFFICIAL_CATS = ["Bakery Items","Breakfast","Cold Drinks","Fresh Produce","Fresh Products","Frozen Foods","Hot Beverages","Sweets and Snacks","Deli","Liquor","Households and Cleansing","Personal Care"];
 function computeCats(){
   const present = new Set(PRODUCTS.map(p=>p.cat));
   const extra = [...present].filter(c => !OFFICIAL_CATS.includes(c)).sort();
   return ["All", ...OFFICIAL_CATS, ...extra];
 }
 let CATS = computeCats();
+let HERO_BANNERS = [];
 
 let cart = {};
 let activeCat = "All";
@@ -1331,25 +1421,6 @@ function categoryImage(catName){
   return p ? p.img : null;
 }
 
-const HERO_CATS = OFFICIAL_CATS;
-
-function renderHeroShelf(){
-  const shelf = document.getElementById('heroShelf');
-  shelf.innerHTML = HERO_CATS.map(c => {
-    const img = categoryImage(c);
-    const visual = img
-      ? `<img src="${img}" alt="${c}" class="shelf-photo" loading="lazy">`
-      : `<span class="ic">${CAT_ICONS[c] || '📦'}</span>`;
-    return `<div class="shelf-item" data-cat="${c}">${visual}${c}</div>`;
-  }).join('');
-  shelf.querySelectorAll('.shelf-item').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      activeCat = el.dataset.cat; renderCats(); renderSideCats(); renderGrid();
-      document.querySelector('.grid-wrap').scrollIntoView({behavior:'smooth'});
-    });
-  });
-}
-
 function productVisual(p, sizeClass){
   if(p.img){
     return `<div class="${sizeClass}" style="background:var(--flour);display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="${p.img}" alt="${p.name}" style="max-width:100%;max-height:100%;object-fit:contain;" loading="lazy"></div>`;
@@ -1360,34 +1431,8 @@ function productVisual(p, sizeClass){
 const CAT_ICONS = {
   "All":"🛒", "Bakery Items":"🥖", "Breakfast":"🍳", "Cold Drinks":"🥤", "Fresh Produce":"🥬",
   "Fresh Products":"🧀", "Frozen Foods":"🧊", "Hot Beverages":"☕", "Sweets and Snacks":"🍪",
-  "Households and Cleansing":"🧼", "Personal Care":"🧴"
+  "Deli":"🍗", "Liquor":"🍷", "Households and Cleansing":"🧼", "Personal Care":"🧴"
 };
-
-function renderCats(){
-  const bar = document.getElementById('catBar');
-  bar.innerHTML = CATS.map(c =>
-    `<button class="cat-pill ${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`
-  ).join('');
-  bar.querySelectorAll('.cat-pill').forEach(btn=>{
-    btn.addEventListener('click', ()=>{ activeCat = btn.dataset.cat; renderCats(); renderSideCats(); renderGrid(); });
-  });
-}
-
-function renderSideCats(){
-  const side = document.getElementById('sideCatList');
-  side.innerHTML = CATS.map(c => {
-    const img = categoryImage(c);
-    const iconHtml = img
-      ? `<span class="sc-ic sc-ic-img"><img src="${img}" alt="" loading="lazy"></span>`
-      : `<span class="sc-ic">${CAT_ICONS[c] || '📦'}</span>`;
-    return `<div class="side-cat ${c===activeCat?'active':''}" data-cat="${c}">
-       ${iconHtml}${c}
-     </div>`;
-  }).join('');
-  side.querySelectorAll('.side-cat').forEach(el=>{
-    el.addEventListener('click', ()=>{ activeCat = el.dataset.cat; renderCats(); renderSideCats(); renderGrid(); window.scrollTo({top:document.getElementById('catBar').offsetTop - 80, behavior:'smooth'}); });
-  });
-}
 
 const PROMO_SLIDES = [
   {eyebrow:"This week only", headline:"Get 90-minute delivery on all orders", emoji:"🏍️", cta:"Shop now", fgImage:"img020.png"},
@@ -1469,7 +1514,7 @@ function renderPromoBanner(){
     d.addEventListener('click', ()=>{ promoIndex = +d.dataset.dot; renderPromoBanner(); });
   });
   slidesEl.querySelectorAll('[data-goto]').forEach(b=>{
-    b.addEventListener('click', ()=> document.querySelector('.grid-wrap').scrollIntoView({behavior:'smooth'}));
+    b.addEventListener('click', ()=> document.getElementById('catBlocks').scrollIntoView({behavior:'smooth'}));
   });
 }
 window.addEventListener('resize', ()=>{
@@ -1489,91 +1534,6 @@ document.getElementById('promoNext').addEventListener('click', ()=>{
   promoIndex = (promoIndex + 1) % len; renderPromoBanner();
 });
 setInterval(()=>{ const len = getEffectiveSlides().length; promoIndex = (promoIndex + 1) % len; renderPromoBanner(); }, 6000);
-
-function renderDeals(){
-  const row = document.getElementById('dealsRow');
-  const deals = PRODUCTS.filter(p => p.originalPrice);
-  row.innerHTML = deals.map(p => {
-    const qty = cart[p.id]?.qty || 0;
-    return `
-    <div class="deal-card" data-pid="${p.id}">
-      <span class="save-badge">SAVE ${p.originalPrice - p.price}</span>
-      ${productVisual(p, 'ic')}
-      <p class="name">${p.name}</p>
-      <div class="deal-price-row">
-        <span class="now mono">${money(p.price)}</span>
-        <span class="was mono">${money(p.originalPrice)}</span>
-      </div>
-      <div class="card-actions">
-        ${qty === 0
-          ? `<button class="add-btn" data-add="${p.id}">Add to basket</button>`
-          : `<div class="stepper" style="justify-content:center;"><button data-dec="${p.id}">−</button><span class="qty mono">${qty}</span><button data-inc="${p.id}">+</button></div>`
-        }
-      </div>
-    </div>`;
-  }).join('');
-  row.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', ()=>{changeQty(+b.dataset.add,1); renderDeals();}));
-  row.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click', ()=>{changeQty(+b.dataset.inc,1); renderDeals();}));
-  row.querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click', ()=>{changeQty(+b.dataset.dec,-1); renderDeals();}));
-}
-
-const GRID_PAGE_SIZE = 40;
-let gridVisibleCount = GRID_PAGE_SIZE;
-let currentGridList = [];
-
-function productCardHtml(p){
-  const qty = cart[p.id]?.qty || 0;
-  return `
-    <div class="card" data-pid="${p.id}" style="position:relative;">
-      ${p.originalPrice ? `<span class="save-badge">SAVE ${money(p.originalPrice - p.price).replace('KES ','')}</span>` : ''}
-      ${productVisual(p, 'ic')}
-      ${p.vat===0 ? '<span class="tag">VAT exempt</span>' : ''}
-      <p class="name">${p.name}</p>
-      <p class="unit">${p.unit}</p>
-      <div class="row">
-        <span class="price mono">${money(p.price)}</span>
-        ${p.originalPrice ? `<span class="mono" style="font-size:11px;color:var(--ink-soft);text-decoration:line-through;">${money(p.originalPrice)}</span>` : ''}
-      </div>
-      <div class="card-actions">
-        ${qty === 0
-          ? `<button class="add-btn" data-add="${p.id}">Add to basket</button>`
-          : `<div class="stepper" style="justify-content:center;">
-               <button data-dec="${p.id}">−</button>
-               <span class="qty mono">${qty}</span>
-               <button data-inc="${p.id}">+</button>
-             </div>`
-        }
-      </div>
-    </div>`;
-}
-
-function bindCardEvents(grid){
-  grid.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', ()=>changeQty(+b.dataset.add,1)));
-  grid.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click', ()=>changeQty(+b.dataset.inc,1)));
-  grid.querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click', ()=>changeQty(+b.dataset.dec,-1)));
-}
-
-// Renders only a window of `currentGridList` at a time, with a "Show more"
-// button for the rest — this is the fix for the page getting slow as the
-// catalog grows into the hundreds/thousands. Only the visible cards ever
-// touch the DOM.
-let gridCapNote = '';
-
-let PROMO_BANNERS = [];
-let HERO_BANNERS = [];
-const BANNER_INSERT_EVERY = 9; // roughly every 2-3 rows across typical column counts
-
-async function loadPromoBanners(){
-  try{
-    const res = await fetch(API_BASE + '/api/promo-banners?placement=grid');
-    if(res.ok){
-      const data = await res.json();
-      if(Array.isArray(data)) PROMO_BANNERS = data;
-    }
-  }catch(e){
-    // Banners are decorative — fail silently and just show no ad slots.
-  }
-}
 
 async function loadHeroBanners(){
   try{
@@ -1669,59 +1629,6 @@ function runTypewriterTicker(){
   typeNext();
 }
 
-function bannerCardHtml(banner){
-  const img = `<img src="${banner.image_url}" alt="${banner.title || 'Promotion'}" loading="lazy">`;
-  return `
-    <div class="promo-grid-banner">
-      ${banner.link_url ? `<a href="${banner.link_url}" target="_blank" rel="noopener">${img}</a>` : img}
-    </div>
-  `;
-}
-
-function renderGridWindow(){
-  const grid = document.getElementById('productGrid');
-  const visible = currentGridList.slice(0, gridVisibleCount);
-  const isCapped = currentGridList.length > gridVisibleCount;
-
-  let html = '';
-  visible.forEach((p, i) => {
-    html += productCardHtml(p);
-    if(PROMO_BANNERS.length && (i + 1) % BANNER_INSERT_EVERY === 0){
-      const banner = PROMO_BANNERS[Math.floor(i / BANNER_INSERT_EVERY) % PROMO_BANNERS.length];
-      html += bannerCardHtml(banner);
-    }
-  });
-  html += (isCapped ? `<div class="all-view-note">${gridCapNote}</div>` : '');
-
-  grid.innerHTML = html;
-  bindCardEvents(grid);
-}
-
-function renderGrid(){
-  const title = document.getElementById('gridTitle');
-  title.textContent = activeCat === "All" ? "ALL PRODUCTS" : activeCat.toUpperCase();
-  currentGridList = activeCat === "All" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeCat);
-  // Only the "All" view is capped — it's just a taster of the whole catalog.
-  // A specific category is always shown in full, since any one category is
-  // naturally a small, fast-to-render slice of the catalog.
-  gridVisibleCount = activeCat === "All"
-    ? Math.min(GRID_PAGE_SIZE, currentGridList.length)
-    : currentGridList.length;
-  gridCapNote = `Showing ${gridVisibleCount} of ${currentGridList.length} items — pick a category on the left to browse the full list.`;
-  renderGridWindow();
-}
-
-function changeQty(id, delta){
-  const p = PRODUCTS.find(x=>x.id===id);
-  const cur = cart[id]?.qty || 0;
-  const next = Math.max(0, cur + delta);
-  if(next === 0){ delete cart[id]; }
-  else { cart[id] = {product:p, qty:next}; }
-  renderGridWindow();
-  renderDeals();
-  renderCart();
-}
-
 function renderCart(){
   const items = Object.values(cart);
   const count = items.reduce((s,i)=>s+i.qty,0);
@@ -1791,18 +1698,6 @@ function matchesQuery(p, q){
 
 let suggestActiveIndex = -1;
 
-function renderGridList(list, q){
-  document.getElementById('gridTitle').textContent = q ? 'SEARCH RESULTS' : 'ALL PRODUCTS';
-  currentGridList = list;
-  gridVisibleCount = Math.min(GRID_PAGE_SIZE, list.length);
-  gridCapNote = `Showing top ${gridVisibleCount} of ${list.length} matches — try a more specific search to narrow it down.`;
-  if(!list.length){
-    document.getElementById('productGrid').innerHTML = `<p style="color:var(--ink-soft);font-size:13px;">No products match your search.</p>`;
-    return;
-  }
-  renderGridWindow();
-}
-
 function renderSuggestions(q){
   const box = document.getElementById('searchSuggest');
   suggestActiveIndex = -1;
@@ -1832,19 +1727,11 @@ function renderSuggestions(q){
   });
 }
 
-function selectSuggestion(p){
-  const input = document.getElementById('searchInput');
-  input.value = p.name;
-  document.getElementById('searchSuggest').classList.remove('open');
-  renderGridList([p], p.name.toLowerCase());
-  document.querySelector('.grid-wrap').scrollIntoView({behavior:'smooth'});
-}
-
 const searchInputEl = document.getElementById('searchInput');
 searchInputEl.addEventListener('input', (e)=>{
   const q = e.target.value.trim().toLowerCase();
   if(!q){
-    renderGrid();
+    showHome();
     document.getElementById('searchSuggest').classList.remove('open');
     return;
   }
@@ -2001,6 +1888,7 @@ function showModal(stage, payload){
           }).join('')}
         </select>
       </div>
+      ${Object.values(cart).some(i=>i.product.cat==='Liquor') ? '<label class="age-box"><input type="checkbox" id="ageConfirm"><span>My cart contains alcohol. I confirm I am <strong>18 years or older</strong>, and I will show my ID on delivery.</span></label>' : ''}
       <p class="vat-note" id="checkoutEstimate" style="margin:-4px 0 14px;">${estimate}</p>
       <p id="locationWarning" class="vat-note" style="display:none;color:#A32D2D;margin:-6px 0 14px;"></p>
       <div class="login-error" id="checkoutError" style="display:none;background:#FCEBEB;color:#A32D2D;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px;"></div>
@@ -2024,6 +1912,12 @@ function showModal(stage, payload){
       errEl.style.display = 'none';
       if(!name || !phone){ alert('Please enter your name and M-Pesa number.'); return; }
       if(!SELECTED_BRANCH){ alert('Please choose a branch first.'); return; }
+      const ageEl = document.getElementById('ageConfirm');
+      if(ageEl && !ageEl.checked){
+        errEl.textContent = 'Please confirm you are 18 or older to buy alcohol.';
+        errEl.style.display = 'block';
+        return;
+      }
       if(!deliverySlot || !isSlotAvailableNow(deliverySlot)){
         errEl.textContent = 'That delivery time has already passed — please choose another slot.';
         errEl.style.display = 'block';
@@ -2085,7 +1979,8 @@ function showModal(stage, payload){
             delivery_address: address,
             phone,
             customer_name: name,
-            delivery_slot: deliverySlot
+            delivery_slot: deliverySlot,
+            age_confirmed: !!(document.getElementById('ageConfirm') && document.getElementById('ageConfirm').checked)
           })
         });
         if(res.ok){
@@ -2660,29 +2555,6 @@ document.addEventListener('click', (e)=>{
   openProductDetail(+card.dataset.pid);
 });
 
-const SIDEBAR_PROMOS = [
-  {img:"img023.jpg", alt:"Dairy goodness at Uchumi"},
-  {img:"img024.jpg", alt:"Fresh produce at Uchumi"},
-  {img:"img025.jpg", alt:"Fresh bakery at Uchumi"},
-  {img:"img026.jpg", alt:"Uchumi Deli - freshly prepared"},
-];
-
-function renderSidebarPromo(){
-  const list = document.getElementById('sidebarPromoList');
-  list.innerHTML = SIDEBAR_PROMOS.map(s => `<img src="${s.img}" alt="${s.alt}" loading="lazy">`).join('');
-}
-
-function renderAll(){
-  renderCats();
-  renderSideCats();
-  renderHeroShelf();
-  renderPromoBanner();
-  renderSidebarPromo();
-  renderDeals();
-  renderGrid();
-  renderCart();
-  updateBranchDisplay();
-}
 
 function updateBranchDisplay(){
   const nameEl = document.getElementById('branchDisplayName');
@@ -2707,6 +2579,8 @@ async function loadLiveProducts(){
       originalPrice: p.original_price || undefined,
       cat: p.category_name || 'Fresh Products',
       vat: p.vat_rate || 0,
+      fav: !!p.is_favourite,
+      created: p.created_at || '',
       desc: p.description || '',
       img: p.image_url || (p.code && IMAGE_BY_CODE[p.code]) || undefined,
       ic: (p.code && ICON_BY_CODE[p.code]) || CAT_ICONS[p.category_name] || '📦',
@@ -2821,7 +2695,7 @@ async function initBranchPicker(){
   // Branches and promo banners don't depend on each other — fetch them all
   // at once instead of one after another. Products still has to wait, since
   // it needs to know which branch was selected first.
-  await Promise.all([loadBranches(), loadPromoBanners(), loadHeroBanners(), loadAnnouncements(), loadPricingSummary()]);
+  await Promise.all([loadBranches(), loadSectionBanners(), loadHeroBanners(), loadAnnouncements(), loadPricingSummary()]);
 
   // If they picked a branch on a previous visit, remember it and skip
   // asking again — same idea as staying logged in across a refresh.
@@ -2918,6 +2792,8 @@ async function refreshProductsQuietly(){
       originalPrice: p.original_price || undefined,
       cat: p.category_name || 'Fresh Products',
       vat: p.vat_rate || 0,
+      fav: !!p.is_favourite,
+      created: p.created_at || '',
       desc: p.description || '',
       img: p.image_url || (p.code && IMAGE_BY_CODE[p.code]) || undefined,
       ic: (p.code && ICON_BY_CODE[p.code]) || CAT_ICONS[p.category_name] || '📦',
@@ -2925,21 +2801,14 @@ async function refreshProductsQuietly(){
     CATS = computeCats();
     BACKEND_CONNECTED = true;
 
-    // Re-render the parts that show product data, without disturbing the cart,
-    // scroll position, or whatever the customer is currently looking at.
-    renderCats();
-    renderSideCats();
-    renderHeroShelf();
-    renderDeals();
-    renderCart();
-
+    // Re-render the shop without disturbing the cart or scroll position.
     const currentQuery = document.getElementById('searchInput').value.trim().toLowerCase();
     if(currentQuery){
-      const list = PRODUCTS.filter(p => matchesQuery(p, currentQuery));
-      renderGridList(list, currentQuery);
+      renderGridList(PRODUCTS.filter(p => matchesQuery(p, currentQuery)), currentQuery);
     } else {
-      renderGrid();
+      renderHome();
     }
+    renderCart();
   }catch(e){
     // Silent failure — the customer keeps seeing whatever last loaded correctly.
   }
@@ -2951,6 +2820,251 @@ document.getElementById('backendReconnectBtn').addEventListener('click', ()=>{
   document.getElementById('backendStatus').textContent = 'Connecting to backend...';
   loadLiveProducts();
 });
+/* ================= shop front ================= */
+const h = t => String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SECTIONS = [
+  {key:'favourites', title:'Our Favourites', test:p=>p.fav},
+  {key:'bakery', title:'Uchumi Bakery', cat:'Bakery Items'},
+  {key:'liquor', title:'Uchumi Liquor', cat:'Liquor', notice:'Not for sale to persons under the age of 18. Excessive alcohol consumption is harmful to your health.'},
+  {key:'deli', title:'Uchumi Deli', cat:'Deli'},
+  {key:'fresh', title:'Uchumi Fresh', cat:'Fresh Produce'},
+];
+let SECTION_BANNERS = {};
+
+async function loadSectionBanners(){
+  try{
+    const res = await fetch(API_BASE + '/api/promo-banners');
+    if(!res.ok) return;
+    const data = await res.json();
+    const out = {};
+    (Array.isArray(data) ? data : []).forEach(b => { (out[b.placement] = out[b.placement] || []).push(b); });
+    SECTION_BANNERS = out;
+  }catch(e){ /* banners are decorative; the title bar shows instead */ }
+}
+
+function gridCols(){ const w = window.innerWidth; return w>=1200?6 : w>=960?5 : w>=720?4 : w>=520?3 : 2; }
+function setCols(){ document.documentElement.style.setProperty('--cols', gridCols()); }
+
+function addCtlHtml(id){
+  const qty = cart[id]?.qty || 0;
+  return qty
+    ? `<div class="pc-step"><button data-pdec="${id}" aria-label="Remove one">−</button><span>${qty}</span><button data-pinc="${id}" aria-label="Add one">+</button></div>`
+    : `<button class="pc-plus" data-pinc="${id}" aria-label="Add to cart">+</button>`;
+}
+
+function cardHtml(p){
+  const img = p.img
+    ? `<img src="${h(p.img)}" alt="${h(p.name)}" loading="lazy" decoding="async">`
+    : `<span class="pc-ph">${p.ic || '📦'}</span>`;
+  const off = p.originalPrice && p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+  return `<article class="pc" data-pid="${p.id}">
+    <div class="pc-img" data-open="${p.id}">${img}
+      ${off ? `<span class="pc-save">-${off}%</span>` : ''}
+      ${p.cat === 'Liquor' ? '<span class="pc-18">18+</span>' : ''}
+      <div class="pc-add" data-slot="${p.id}">${addCtlHtml(p.id)}</div>
+    </div>
+    <div class="pc-price">${money(p.price)}${off ? `<s>${money(p.originalPrice)}</s>` : ''}</div>
+    <div class="pc-name" data-open="${p.id}">${h(p.name)}</div>
+  </article>`;
+}
+
+function syncCards(){
+  document.querySelectorAll('.pc-add').forEach(el => {
+    const html = addCtlHtml(+el.dataset.slot);
+    if(el.innerHTML !== html) el.innerHTML = html;
+  });
+}
+
+function changeQty(id, delta){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  const cur = cart[id]?.qty || 0;
+  const next = Math.max(0, cur + delta);
+  if(next === 0){ delete cart[id]; } else { cart[id] = {product:p, qty:next}; }
+  renderCart();
+  syncCards();
+}
+// kept so older call sites keep working: they only need the buttons refreshed
+function renderGrid(){ syncCards(); }
+function renderDeals(){ syncCards(); }
+
+/* one click handler for the whole shop front */
+document.addEventListener('click', e => {
+  const inc = e.target.closest('[data-pinc]'); if(inc){ changeQty(+inc.dataset.pinc, 1); return; }
+  const dec = e.target.closest('[data-pdec]'); if(dec){ changeQty(+dec.dataset.pdec, -1); return; }
+  const open = e.target.closest('[data-open]'); if(open){ openProductDetail(+open.dataset.open); return; }
+  const arrow = e.target.closest('.hr-arrow');
+  if(arrow){
+    const row = arrow.parentElement.querySelector('.hrow');
+    row.scrollBy({left: (arrow.classList.contains('r') ? 1 : -1) * row.clientWidth * 0.85, behavior:'smooth'});
+    return;
+  }
+  const more = e.target.closest('[data-cat]'); if(more && more.classList.contains('cb-more')){ showCategory(more.dataset.cat); return; }
+  const see = e.target.closest('[data-see]'); if(see){ showSection(see.dataset.see); return; }
+});
+
+function rowShell(inner, id){
+  return `<div class="hrow-wrap"><button class="hr-arrow l" aria-label="Scroll left">‹</button><div class="hrow" ${id ? `id="${id}"` : ''}>${inner}</div><button class="hr-arrow r" aria-label="Scroll right">›</button></div>`;
+}
+
+// Re-rendering must not throw the shopper back to the start of a row.
+function keepRowScroll(root, fn){
+  const saved = {};
+  root.querySelectorAll('.hrow[id]').forEach(r => saved[r.id] = r.scrollLeft);
+  fn();
+  Object.keys(saved).forEach(id => { const r = document.getElementById(id); if(r) r.scrollLeft = saved[id]; });
+}
+
+function renderCategoryBlocks(){
+  const el = document.getElementById('catBlocks');
+  keepRowScroll(el, () => {
+    const blocks = CATS.filter(c => c !== 'All').map(c => {
+      const items = PRODUCTS.filter(p => p.cat === c && p.img).slice(0, 4);
+      if(!items.length) return '';
+      const tiles = [0,1,2,3].map(i => {
+        const p = items[i];
+        return p
+          ? `<div class="cb-tile" data-open="${p.id}"><div class="cb-img"><img src="${h(p.img)}" alt="${h(p.name)}" loading="lazy" decoding="async"></div><span>${h(p.name)}</span></div>`
+          : `<div class="cb-tile empty"><div class="cb-img"></div></div>`;
+      }).join('');
+      return `<div class="cb"><h3>${h(c)}</h3><div class="cb-grid">${tiles}</div><button class="cb-more" data-cat="${h(c)}">See more</button></div>`;
+    }).join('');
+    el.innerHTML = blocks ? rowShell(blocks, 'catRow') : '';
+  });
+}
+
+function sectionList(sec){ return sec.cat ? PRODUCTS.filter(p => p.cat === sec.cat) : PRODUCTS.filter(sec.test); }
+
+function renderSections(){
+  const root = document.getElementById('sections');
+  keepRowScroll(root, () => {
+    root.innerHTML = SECTIONS.map(sec => {
+      const list = sectionList(sec);
+      if(!list.length) return '';
+      const b = (SECTION_BANNERS[sec.key] || [])[0];
+      let banner;
+      if(b && b.image_url){
+        const img = `<img src="${h(b.image_url)}" alt="${h(b.title || sec.title)}" loading="lazy" decoding="async">`;
+        banner = b.link_url ? `<a class="sec-banner" href="${h(b.link_url)}" target="_blank" rel="noopener">${img}</a>` : `<div class="sec-banner">${img}</div>`;
+      } else {
+        banner = `<div class="sec-banner fallback"><span>${h(sec.title)}</span></div>`;
+      }
+      return `<section class="sec" data-sec="${sec.key}">
+        ${banner}
+        ${sec.notice ? `<div class="sec-notice">${h(sec.notice)}</div>` : ''}
+        <div class="sec-head"><h2>${h(sec.title)}</h2><button class="see-all" data-see="${sec.key}">See all</button></div>
+        ${rowShell(list.slice(0, 24).map(cardHtml).join(''), 'row-' + sec.key)}
+      </section>`;
+    }).join('');
+  });
+}
+
+/* ---- loading more as the shopper scrolls ---- */
+const FEEDS = {};
+function startFeed(key, gridEl, sentinelEl, items, first){
+  gridEl.innerHTML = '';
+  let shown = 0;
+  const add = n => {
+    const nx = items.slice(shown, shown + n);
+    if(nx.length){ gridEl.insertAdjacentHTML('beforeend', nx.map(cardHtml).join('')); shown += nx.length; }
+  };
+  add(first);
+  FEEDS[key] = {
+    sentinelEl,
+    fill(force){
+      let guard = 0;
+      while(shown < items.length && guard++ < 40 &&
+            (force || sentinelEl.getBoundingClientRect().top < window.innerHeight + 700)){
+        add(12);
+      }
+    },
+    done(){ return shown >= items.length; }
+  };
+}
+let scrollTick = false;
+function runFeeds(){
+  Object.keys(FEEDS).forEach(k => {
+    const f = FEEDS[k];
+    if(f.sentinelEl.offsetParent === null) return;   // hidden view: don't load
+    f.fill(false);
+  });
+}
+function onScrollish(){ if(scrollTick) return; scrollTick = true; requestAnimationFrame(()=>{ scrollTick = false; runFeeds(); }); }
+window.addEventListener('scroll', onScrollish, {passive:true});
+window.addEventListener('resize', ()=>{ const before = document.documentElement.style.getPropertyValue('--cols'); setCols(); if(before !== document.documentElement.style.getPropertyValue('--cols')) renderRecent(); onScrollish(); });
+
+function recentSorted(){
+  return PRODUCTS.slice().sort((a,b) => (b.created||'').localeCompare(a.created||'') || b.id - a.id);
+}
+function renderRecent(){
+  setCols();
+  const list = recentSorted();
+  const firstThreeLines = gridCols() * 3;
+  document.getElementById('recentGrid').innerHTML = list.slice(0, firstThreeLines).map(cardHtml).join('');
+  const rest = list.slice(firstThreeLines);
+  document.getElementById('moreHead').style.display = rest.length ? '' : 'none';
+  startFeed('more', document.getElementById('moreGrid'), document.getElementById('moreSentinel'), rest, 0);
+  onScrollish();
+}
+
+function renderHome(){
+  renderPromoBanner();
+  renderCategoryBlocks();
+  renderSections();
+  renderRecent();
+}
+function renderAll(){
+  renderHome();
+  renderCart();
+  updateBranchDisplay();
+}
+
+/* ---- category / search view ---- */
+function showList(title, list, emptyText){
+  document.getElementById('homeView').hidden = true;
+  const cv = document.getElementById('catView'); cv.hidden = false;
+  document.getElementById('cvTitle').textContent = title;
+  document.getElementById('cvCount').textContent = list.length ? list.length + (list.length === 1 ? ' item' : ' items') : '';
+  setCols();
+  if(!list.length){
+    document.getElementById('cvGrid').innerHTML = `<p class="empty-note">${h(emptyText || 'Nothing here yet.')}</p>`;
+    delete FEEDS.cat;
+  } else {
+    startFeed('cat', document.getElementById('cvGrid'), document.getElementById('cvSentinel'), list, gridCols() * 4);
+  }
+  onScrollish();
+}
+function showCategory(cat){
+  document.getElementById('searchInput').value = '';
+  showList(cat, PRODUCTS.filter(p => p.cat === cat), 'No items in this category yet.');
+  window.scrollTo({top:0});
+}
+function showSection(key){
+  const sec = SECTIONS.find(x => x.key === key); if(!sec) return;
+  document.getElementById('searchInput').value = '';
+  showList(sec.title, sectionList(sec), 'Nothing here yet.');
+  window.scrollTo({top:0});
+}
+function showHome(){
+  document.getElementById('catView').hidden = true;
+  document.getElementById('homeView').hidden = false;
+  delete FEEDS.cat;
+  onScrollish();
+}
+function renderGridList(list, q){
+  showList(q ? 'Results for "' + document.getElementById('searchInput').value.trim() + '"' : 'All products', list, 'No products match your search.');
+}
+function selectSuggestion(p){
+  document.getElementById('searchInput').value = p.name;
+  document.getElementById('searchSuggest').classList.remove('open');
+  renderGridList([p], p.name.toLowerCase());
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('cvBack').addEventListener('click', ()=>{ document.getElementById('searchInput').value=''; showHome(); window.scrollTo({top:0}); });
+document.querySelector('.brandmark').addEventListener('click', ()=>{ document.getElementById('searchInput').value=''; showHome(); window.scrollTo({top:0}); });
+document.querySelector('.brandmark').style.cursor = 'pointer';
+setCols();
 </script>
 </body>
 </html>
